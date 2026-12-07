@@ -332,7 +332,7 @@
             </button>
 
             <a
-              href="https://docs.google.com/spreadsheets/d/1XE6lfUuga0bi-InKYtzvYUgcld2JS0n8UY9PpcWitfc/edit"
+              href="https://docs.google.com/spreadsheets/d/1zobBRUH3-CP6K7zo7WGoWng0GkgvcJKQGnHHkb0ixHo/edit"
               target="_blank"
               rel="noopener noreferrer"
               class="btn-press hidden sm:inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5500]"
@@ -561,7 +561,7 @@
                   type="url"
                   autocomplete="off"
                   spellcheck="false"
-                  value="https://docs.google.com/spreadsheets/d/1XE6lfUuga0bi-InKYtzvYUgcld2JS0n8UY9PpcWitfc/gviz/tq?tqx=out:csv&sheet=Monitoramento%20Atual"
+                  value="https://docs.google.com/spreadsheets/d/1zobBRUH3-CP6K7zo7WGoWng0GkgvcJKQGnHHkb0ixHo/gviz/tq?tqx=out:csv&sheet=Monitoramento%20Atual"
                   class="w-full rounded-lg border px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#ff5500]"
                   style="background-color: var(--bg-subtle); border-color: var(--rule-1); color: var(--ink-1);"
                 />
@@ -599,7 +599,7 @@
 
           <div class="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs flex flex-col gap-1.5">
             <p class="font-bold text-emerald-700 dark:text-emerald-300">Como liberar o auto-sync das 3 abas:</p>
-            <p style="color: var(--ink-2);">1. Abra <a href="https://docs.google.com/spreadsheets/d/1XE6lfUuga0bi-InKYtzvYUgcld2JS0n8UY9PpcWitfc/edit" target="_blank" rel="noopener noreferrer" class="font-semibold text-emerald-700 dark:text-emerald-400 underline underline-offset-2">Monitor de Preços — Hardware &amp; iPhones</a>.</p>
+            <p style="color: var(--ink-2);">1. Abra <a href="https://docs.google.com/spreadsheets/d/1zobBRUH3-CP6K7zo7WGoWng0GkgvcJKQGnHHkb0ixHo/edit" target="_blank" rel="noopener noreferrer" class="font-semibold text-emerald-700 dark:text-emerald-400 underline underline-offset-2">Monitor de Preços — Hardware &amp; Periféricos</a>.</p>
             <p style="color: var(--ink-2);">2. Em <strong>Arquivo → Compartilhar → Publicar na Web</strong>, publique <strong>Documento inteiro</strong> (ou a aba desejada) e clique em <strong>Sincronizar 3 abas agora</strong>.</p>
           </div>
         </div>
@@ -741,7 +741,7 @@
   <div id="toastContainer" aria-live="polite" class="fixed bottom-20 md:bottom-4 right-4 z-50 flex flex-col gap-2"></div>
 
   <script>
-    const SPREADSHEET_ID = "1XE6lfUuga0bi-InKYtzvYUgcld2JS0n8UY9PpcWitfc";
+    const SPREADSHEET_ID = "1zobBRUH3-CP6K7zo7WGoWng0GkgvcJKQGnHHkb0ixHo";
     const DEFAULT_CSV_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=Monitoramento%20Atual`;
     const HISTORY_CSV_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=Hist%C3%B3rico%20de%20Pre%C3%A7os`;
     const ALTS_CSV_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=Alternativas%20Superiores`;
@@ -2297,13 +2297,19 @@ const shortStoreLabel = lojaLive.split("(")[0].trim() || "Oferta atual";
       const iData = idx(["data", "hora"], 0);
       const iMod = idx(["modelo", "produto"], 2);
       const iPreco = idx(["preço", "valor"], 3);
+      const iCond = idx(["condição", "condicao"], 5);
 
       const grouped = {};
       for (let r = 1; r < rows.length; r++) {
         const cols = rows[r];
         const mod = (cols[iMod] || "").toLowerCase();
         const price = parseMoney(cols[iPreco]);
-        const label = (cols[iData] || "").trim().slice(0, 11);
+        const cond = (cols[iCond] || "").trim().toLowerCase();
+        let label = (cols[iData] || "").trim().slice(0, 11);
+        if (!label) {
+          if (cond.includes("menor histórico") || cond.includes("menor historico")) label = "Hist. Ref.";
+          else if (cond.includes("menor nas pesquisas")) label = "Min. Pesq.";
+        }
         if (!mod || !Number.isFinite(price)) continue;
         const match = matchInitialProduct(mod, state.products);
         if (!match) continue;
